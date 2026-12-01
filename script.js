@@ -156,6 +156,37 @@
     });
 
     /* ============================
+       META PIXEL — Contact tracking
+       ============================ */
+    function trackMetaContact() {
+        if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Contact');
+        }
+    }
+
+    function isWhatsAppLink(href) {
+        if (!href) return false;
+        try {
+            const host = new URL(href, window.location.href).hostname.toLowerCase();
+            return host === 'wa.link' || host.endsWith('.wa.link') ||
+                   host === 'wa.me' || host.endsWith('.wa.me');
+        } catch {
+            return false;
+        }
+    }
+
+    if (!window.__metaWaTrackingBound) {
+        window.__metaWaTrackingBound = true;
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            if (isWhatsAppLink(link.getAttribute('href'))) {
+                trackMetaContact();
+            }
+        });
+    }
+
+    /* ============================
        CONTACT FORM → WhatsApp
        ============================ */
     const form = document.getElementById('contactForm');
@@ -185,6 +216,7 @@
             text += `\nContacto desde la web.`;
 
             const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+            trackMetaContact();
             window.open(url, '_blank');
         });
     }
