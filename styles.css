@@ -1912,3 +1912,105 @@ section {
 
     .hero-content { padding: 100px 20px 60px; }
 }
+
+/* ===== LIVE CATALOG SYNC & STAFF ACCESS ===== */
+.cat-badge--res {
+    background: var(--gold);
+    color: var(--dark);
+}
+
+.cat-media {
+    width: 100%;
+    height: 100%;
+}
+
+.cat-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.cat-track img {
+    min-width: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cat-img-wrap.has-gallery .cat-card:hover img,
+.cat-card:hover .cat-img-wrap.has-gallery img {
+    transform: none;
+}
+
+.cat-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(10, 10, 10, 0.72);
+    color: var(--white);
+    font-size: 0.85rem;
+    cursor: pointer;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.cat-nav:hover {
+    background: var(--gold);
+    color: var(--dark);
+}
+
+.cat-nav--prev { left: 8px; }
+.cat-nav--next { right: 8px; }
+
+.cat-dots {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 3;
+}
+
+.cat-dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.45);
+    transition: var(--transition);
+}
+
+.cat-dots i.on {
+    background: var(--gold);
+    width: 16px;
+    border-radius: 4px;
+}
+
+.footer-bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.staff-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.3);
+    transition: var(--transition);
+}
+
+.staff-link:hover {
+    color: var(--gold);
+}

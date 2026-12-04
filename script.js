@@ -75,59 +75,84 @@
     window.addEventListener('scroll', updateActiveLink, { passive: true });
 
     /* ============================
-       CATALOG — Ver más / Ver menos
+       CATALOG — Ver más / Ver menos y Filtros (compatible con catálogo en vivo)
        ============================ */
     const btnVerMas   = document.getElementById('btnVerMas');
     const btnVerMenos = document.getElementById('btnVerMenos');
-    const extraCards  = document.querySelectorAll('.cat-card.cat-extra');
+    const filterBtns  = document.querySelectorAll('.filter-btn');
+    const catalogGrid = document.getElementById('catalogGrid');
+    const toggleWrap  = document.querySelector('.catalog-toggle-wrap');
+    let activeFilter  = 'all';
+    let catalogExpanded = false;
 
-    if (btnVerMas && extraCards.length) {
+    function applyCatalogState() {
+        if (!catalogGrid) return;
+        const catCards = catalogGrid.querySelectorAll('.cat-card');
+        const extraCards = catalogGrid.querySelectorAll('.cat-card.cat-extra');
+
+        catalogGrid.classList.toggle('filtering', activeFilter !== 'all');
+
+        catCards.forEach(card => {
+            if (activeFilter === 'all') {
+                card.classList.remove('hidden');
+            } else {
+                const match = card.dataset.category === activeFilter;
+                card.classList.toggle('hidden', !match);
+                if (match) card.classList.add('animated');
+            }
+        });
+
+        extraCards.forEach(c => {
+            if (catalogExpanded) {
+                c.classList.add('visible', 'animated');
+            } else {
+                c.classList.remove('visible');
+            }
+        });
+
+        if (toggleWrap) {
+            toggleWrap.style.display = (activeFilter === 'all' && extraCards.length > 0) ? '' : 'none';
+        }
+        if (btnVerMas && btnVerMenos) {
+            btnVerMas.classList.toggle('hidden', catalogExpanded);
+            btnVerMenos.classList.toggle('hidden', !catalogExpanded);
+        }
+    }
+
+    if (btnVerMas && btnVerMenos) {
         btnVerMas.addEventListener('click', () => {
-            extraCards.forEach(c => {
-                c.classList.add('visible');
-                setTimeout(() => c.classList.add('animated'), 50);
-            });
-            btnVerMas.classList.add('hidden');
-            btnVerMenos.classList.remove('hidden');
+            catalogExpanded = true;
+            applyCatalogState();
         });
 
         btnVerMenos.addEventListener('click', () => {
-            extraCards.forEach(c => c.classList.remove('visible', 'animated'));
-            btnVerMenos.classList.add('hidden');
-            btnVerMas.classList.remove('hidden');
-            document.getElementById('catalogo').scrollIntoView({ behavior: 'smooth' });
+            catalogExpanded = false;
+            applyCatalogState();
+            const sec = document.getElementById('catalogo');
+            if (sec) sec.scrollIntoView({ behavior: 'smooth' });
         });
     }
-
-    /* ============================
-       CATALOG FILTERS
-       ============================ */
-    const filterBtns = document.querySelectorAll('.filter-btn');
-    const catCards = document.querySelectorAll('.cat-card');
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             filterBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
-            const filter = btn.dataset.filter;
-
-            // Con un filtro activo se muestran todas las unidades de esa categoría
-            const grid = document.getElementById('catalogGrid');
-            const toggleWrap = document.querySelector('.catalog-toggle-wrap');
-            grid.classList.toggle('filtering', filter !== 'all');
-            if (toggleWrap) toggleWrap.style.display = filter === 'all' ? '' : 'none';
-
-            catCards.forEach(card => {
-                if (filter === 'all') {
-                    card.classList.remove('hidden');
-                } else {
-                    const match = card.dataset.category === filter;
-                    card.classList.toggle('hidden', !match);
-                }
-            });
+            activeFilter = btn.dataset.filter || 'all';
+            applyCatalogState();
         });
     });
+
+    window.BianchiCatalog = {
+        refresh() {
+            applyCatalogState();
+            if (catalogGrid) {
+                catalogGrid.querySelectorAll('.cat-card[data-aos]').forEach(el => {
+                    el.classList.add('animated');
+                });
+            }
+        }
+    };
+    applyCatalogState();
 
     /* ============================
        FAQ ACCORDION
