@@ -86,13 +86,17 @@
     };
   }
 
-  /* Catálogo actual de index.html (10 unidades de Bianchi Automotores) usado como seed inicial */
+  /* Catálogo actual de index.html (14 unidades de Bianchi Automotores) usado como seed inicial */
   const SEED = [
     ['Nissan', 'March', 'Active', 2016, 0, 'auto', '', '', 'CAT22.png'],
     ['Toyota', 'Corolla', 'XLI CVT', 2025, 0, 'auto', '', '', 'CAT25.jpg'],
     ['Toyota', 'Etios', '', 2018, 0, 'auto', '', '', 'CAT23.jpg'],
     ['Ford', 'EcoSport', 'Titanium', 2016, 0, 'auto', '', 'Nafta 1.6', 'CAT10.png'],
     ['Volkswagen', 'Gol Trend', '', 2017, 0, 'auto', '', '', 'CAT30.jpg'],
+    ['Peugeot', '208', 'Allure 1.6 16v', '', 100000, 'auto', '', '100.000 km', 'CAT32.jpg'],
+    ['Ford', 'Ka', 'S', 2018, 80000, 'auto', '', '80.000 km', 'CAT33.jpg'],
+    ['Toyota', 'Etios', 'Versión X', 2018, 117000, 'auto', '', '117.000 km', 'CAT34.jpg'],
+    ['Ford', 'Ranger', 'XLT AT', 2025, 20000, 'pickup', '', '20.000 km', 'CAT31.jpg'],
     ['Volkswagen', 'Amarok', 'V6', 2023, 0, 'pickup', '', '', 'CAT26.jpg'],
     ['Volkswagen', 'Amarok', 'V6 Highline', 2021, 80000, 'pickup', '', '80.000 km', 'CAT28.png'],
     ['Volkswagen', 'Amarok', 'Comfortline 4x2', 2020, 0, 'pickup', '', '', 'CAT29.png'],
