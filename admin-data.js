@@ -86,22 +86,26 @@
     };
   }
 
-  /* Catálogo actual de index.html (14 unidades de Bianchi Automotores) usado como seed inicial */
+  /* Catálogo base inicial (10 unidades) */
   const SEED = [
-    ['Nissan', 'March', 'Active', 2016, 0, 'auto', '', '', 'CAT22.png'],
-    ['Toyota', 'Corolla', 'XLI CVT', 2025, 0, 'auto', '', '', 'CAT25.jpg'],
-    ['Toyota', 'Etios', '', 2018, 0, 'auto', '', '', 'CAT23.jpg'],
-    ['Ford', 'EcoSport', 'Titanium', 2016, 0, 'auto', '', 'Nafta 1.6', 'CAT10.png'],
-    ['Volkswagen', 'Gol Trend', '', 2017, 0, 'auto', '', '', 'CAT30.jpg'],
-    ['Peugeot', '208', 'Allure 1.6 16v', '', 100000, 'auto', '', '100.000 km', 'CAT32.jpg'],
-    ['Ford', 'Ka', 'S', 2018, 80000, 'auto', '', '80.000 km', 'CAT33.jpg'],
-    ['Toyota', 'Etios', 'Versión X', 2018, 117000, 'auto', '', '117.000 km', 'CAT34.jpg'],
-    ['Ford', 'Ranger', 'XLT AT', 2025, 20000, 'pickup', '', '20.000 km', 'CAT31.jpg'],
-    ['Volkswagen', 'Amarok', 'V6', 2023, 0, 'pickup', '', '', 'CAT26.jpg'],
-    ['Volkswagen', 'Amarok', 'V6 Highline', 2021, 80000, 'pickup', '', '80.000 km', 'CAT28.png'],
-    ['Volkswagen', 'Amarok', 'Comfortline 4x2', 2020, 0, 'pickup', '', '', 'CAT29.png'],
-    ['Volkswagen', 'Amarok', 'Highline', 2017, 0, 'pickup', '', 'Pick-up 4x4', 'CAT3.png'],
-    ['GasGas', '250', '', 2024, 0, 'moto', '', '35 horas', 'CAT21.png']
+    ['cat01', 'Nissan', 'March', 'Active', 2016, 0, 'auto', '', '', 'CAT22.png', 1],
+    ['cat02', 'Toyota', 'Corolla', 'XLI CVT', 2025, 0, 'auto', '', '', 'CAT25.jpg', 2],
+    ['cat03', 'Toyota', 'Etios', '', 2018, 0, 'auto', '', '', 'CAT23.jpg', 3],
+    ['cat04', 'Ford', 'EcoSport', 'Titanium', 2016, 0, 'auto', '', 'Nafta 1.6', 'CAT10.png', 4],
+    ['cat05', 'Volkswagen', 'Gol Trend', '', 2017, 0, 'auto', '', '', 'CAT30.jpg', 5],
+    ['cat06', 'Volkswagen', 'Amarok', 'V6', 2023, 0, 'pickup', '', '', 'CAT26.jpg', 6],
+    ['cat07', 'Volkswagen', 'Amarok', 'V6 Highline', 2021, 80000, 'pickup', '', '80.000 km', 'CAT28.png', 7],
+    ['cat08', 'Volkswagen', 'Amarok', 'Comfortline 4x2', 2020, 0, 'pickup', '', '', 'CAT29.png', 8],
+    ['cat09', 'Volkswagen', 'Amarok', 'Highline', 2017, 0, 'pickup', '', 'Pick-up 4x4', 'CAT3.png', 9],
+    ['cat10', 'GasGas', '250', '', 2024, 0, 'moto', '', '35 horas', 'CAT21.png', 10]
+  ];
+
+  /* Nuevos ingresos cargados desde archivos del repositorio (se importan una sola vez a Firestore al abrir el CRM) */
+  const EXTRA_SEEDS = [
+    ['cat31', 'Ford', 'Ranger', 'XLT AT', 2025, 20000, 'pickup', '', '20.000 km', 'CAT31.jpg', -4],
+    ['cat32', 'Peugeot', '208', 'Allure 1.6 16v', '', 100000, 'auto', '', '100.000 km', 'CAT32.jpg', -3],
+    ['cat33', 'Ford', 'Ka', 'S', 2018, 80000, 'auto', '', '80.000 km', 'CAT33.jpg', -2],
+    ['cat34', 'Toyota', 'Etios', 'Versión X', 2018, 117000, 'auto', '', '117.000 km', 'CAT34.jpg', -1]
   ];
 
   /* ---------- Firebase (carga perezosa) ---------- */
@@ -182,18 +186,43 @@
     });
   }
 
+  function seedToVehicle(s) {
+    const v = Object.assign(blankVehicle(), {
+      marca: s[1], modelo: s[2], version: s[3], anio: s[4], km: s[5], categoria: s[6],
+      etiqueta: s[7] || '', extra: s[8] || '', foto: s[9], orden: s[10], creadoEn: Date.now()
+    });
+    COST_FIELDS.forEach(k => delete v[k]);
+    return v;
+  }
+
   async function seedVehicles(f) {
     const { fs, db } = f, batch = fs.writeBatch(db);
-    SEED.forEach((s, i) => {
-      const n = i + 1, id = 'cat' + pad(n);
-      const v = Object.assign(blankVehicle(), {
-        marca: s[0], modelo: s[1], version: s[2], anio: s[3], km: s[4], categoria: s[5], etiqueta: s[6] || '', extra: s[7] || '',
-        foto: s[8], orden: n, creadoEn: Date.now()
-      });
-      COST_FIELDS.forEach(k => delete v[k]);
+    [...EXTRA_SEEDS, ...SEED].forEach(s => {
+      const id = s[0], v = seedToVehicle(s);
       batch.set(fs.doc(db, 'vehiculos', id), v);
       batch.set(fs.doc(db, 'catalogo', id), toPublic(v));
     });
+    await batch.commit();
+  }
+
+  /** Importa una sola vez los ingresos nuevos agregados por archivo (EXTRA_SEEDS) sin recrear unidades ya borradas. */
+  async function syncExtraSeeds(f, session) {
+    const { fs, db } = f;
+    const imported = Array.isArray(st.settings.importedSeeds) ? st.settings.importedSeeds : [];
+    const existingIds = new Set(st.raw.vehicles.map(v => v.id));
+    const existingFotos = new Set(st.raw.vehicles.map(v => v.foto));
+    const pending = EXTRA_SEEDS.filter(s => !imported.includes(s[0]) && !existingIds.has(s[0]) && !existingFotos.has(s[9]));
+    if (!pending.length) return;
+    const batch = fs.writeBatch(db);
+    pending.forEach(s => {
+      const id = s[0], v = seedToVehicle(s);
+      batch.set(fs.doc(db, 'vehiculos', id), v);
+      batch.set(fs.doc(db, 'catalogo', id), toPublic(v));
+    });
+    if (session.role === 'admin') {
+      const nextImported = Array.from(new Set(imported.concat(EXTRA_SEEDS.map(s => s[0]))));
+      batch.set(fs.doc(db, 'config', 'general'), { importedSeeds: nextImported }, { merge: true });
+    }
     await batch.commit();
   }
 
@@ -227,6 +256,7 @@
     }
     try { await Promise.all(jobs); } catch (e) { stop(); throw e; }
     st.ready = true;
+    try { await syncExtraSeeds(f, session); } catch (e) { console.warn('No se pudieron importar nuevos seeds:', e); }
   }
   function stop() {
     st.unsubs.forEach(u => { try { u(); } catch (e) { /* noop */ } });
