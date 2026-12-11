@@ -609,3 +609,33 @@ body.role-vendedor .admin-only { display: none !important; }
   .grow .g-concepto { grid-column: 1 / -1; }
   .grow input[data-k=detalle] { grid-column: 1 / 4; }
 }
+
+/* ---------- botón WhatsApp & Cotizador de financiación ---------- */
+.btn--wa { background: #16A34A; color: var(--white); }
+.btn--wa:hover { background: #15803D; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(22,163,74,.28); }
+
+.cot-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 1.2rem; align-items: start; }
+.cot-plazos-head { display: flex; justify-content: space-between; align-items: center; margin: .35rem 0 .5rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.cot-plazos-head > div { display: flex; gap: .8rem; }
+.cot-plazos { display: flex; flex-wrap: wrap; gap: .5rem; }
+.plazo-chip { display: inline-flex; align-items: center; gap: .45rem; background: var(--grey); border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: .48rem .78rem; cursor: pointer; font-size: .86rem; font-weight: 700; transition: .15s; }
+.plazo-chip input { accent-color: var(--gold-d); width: 16px; height: 16px; }
+.plazo-chip:has(input:checked) { border-color: var(--gold); background: #FBF3DC; color: #5C4306; }
+.cot-plan { display: grid; grid-template-columns: 95px 1fr 78px; gap: .7rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+.cot-plan:last-child { border-bottom: 0; }
+.cot-plan b { font-size: .92rem; color: var(--black); }
+.cot-plan__inp { display: flex; align-items: center; gap: .4rem; }
+.cot-plan__inp span { font-weight: 700; color: var(--muted); font-size: .85rem; }
+.cot-plan__inp input { font-weight: 700; text-align: right; }
+.cot-plan small { text-align: right; font-size: .7rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.cot-plan small.is-man { color: var(--gold-d); }
+.cot-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: 1.2rem; }
+.cot-plan-head, .cot-plan--both { display: grid; grid-template-columns: 86px 1fr 1fr; gap: .6rem; align-items: center; }
+.cot-plan-head { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: .2rem 0 .35rem; border-bottom: 1px solid var(--line); }
+.cot-plan-head span:not(:first-child) { text-align: right; }
+
+@media (max-width: 960px) { .cot-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .cot-actions { grid-template-columns: 1fr; }
+  .cot-plan { grid-template-columns: 80px 1fr 64px; }
+}
